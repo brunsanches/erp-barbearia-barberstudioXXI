@@ -8,10 +8,6 @@ Repositório oficial de banco de dados do sistema **ERP Barbearia — Estúdio X
 
 ---
 
-## Métricas de Arquitetura e Auditoria (Modelo V3)
-
-O esquema físico foi construído e auditado com **100% de aderência** às especificações do Modelo Lógico V3:
-
 | Componente Estrutural | Total Esperado | Regra / Detalhamento |
 | :--- | :---: | :--- |
 | **Tabelas Físicas (`dbo`)** | **32** | Distribuídas em 8 lotes funcionais |
@@ -105,12 +101,9 @@ O banco de dados está organizado em **8 lotes topológicos** para respeitar a h
 * **SQL Server Management Studio (SSMS)** ou Azure Data Studio.
 
 ### Passo a Passo de Instalação
-1. Clone este repositório no seu computador:
-   ```bash
-   git clone [https://github.com/SEU-USUARIO/NOME-DO-REPOSITORIO.git](https://github.com/SEU-USUARIO/NOME-DO-REPOSITORIO.git)
-   ```
-2. Abra o **SQL Server Management Studio (SSMS)** e conecte-se à sua instância local (`localhost`).
-3. Execute os scripts na seguinte ordem:
+   
+1. Abra o **SQL Server Management Studio (SSMS)** e conecte-se à sua instância local (`localhost`).
+2. Execute os scripts na seguinte ordem:
    * **1º Estrutura Física (DDL):** Execute os lotes de criação do banco `DB_estudioXXI` e das 32 tabelas.
    * **2º Regras Complementares:** Execute o script de `CHECK CONSTRAINTS` e `UNIQUE INDEXES`.
    * **3º Carga de Dados (DML - Opcional):** Execute os scripts de `INSERT INTO` (Lotes 1 e 2) para popular o banco com dados de teste.
