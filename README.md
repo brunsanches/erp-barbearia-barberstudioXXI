@@ -1,12 +1,47 @@
-# ERP Barbearia — Estúdio XXI (`DB_estudioXXI`)
+<div align="center">
+
+# ERP Barbearia · Estúdio XXI
+
+**Projeto acadêmico de faculdade (UNICID): banco de dados relacional em SQL Server e site em HTML e CSS para uma rede fictícia de barbearias.**
 
 ![SQL Server](https://img.shields.io/badge/Microsoft%20SQL%20Server-CC2927?style=for-the-badge&logo=microsoft-sql-server&logoColor=white)
 ![T-SQL](https://img.shields.io/badge/T--SQL-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)
-![Status](https://img.shields.io/badge/Modelo%20L%C3%B3gico-V3%20Validado-success?style=for-the-badge)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![Projeto acadêmico](https://img.shields.io/badge/Projeto-Acad%C3%AAmico-success?style=for-the-badge)
 
-Repositório oficial de banco de dados do sistema **ERP Barbearia — Estúdio XXI**, desenvolvido em **T-SQL (Microsoft SQL Server)**. O projeto contempla toda a modelagem física, regras de negócio, integridade referencial, controle de estoque, agendamento multiunidade e rastreabilidade financeira completa.
+<img src="docs/assets/site-demo.gif" alt="Páginas do site do Studio XXI" width="720">
 
----
+</div>
+
+## Sobre o projeto
+
+Trabalho em grupo desenvolvido na graduação em Engenharia de Software da UNICID, em duas disciplinas que tratam do mesmo negócio, uma barbearia:
+
+| Parte | Disciplina | O que é | Onde está |
+| :--- | :--- | :--- | :--- |
+| **Banco de dados** | Modelagem de Dados | Modelo físico em T-SQL com 32 tabelas, 52 chaves estrangeiras, regras de integridade e carga de dados de teste | [`database/`](database/) |
+| **Site** | Desenvolvimento Front-End para Web | 10 páginas em HTML5 e CSS, sem JavaScript, com validação nativa de formulários | [`site/`](site/) |
+
+O site não se conecta ao banco: ele reproduz na interface algumas regras de negócio do modelo de dados. Os detalhes do front-end, a divisão de tarefas do grupo e o diário de bordo estão no [README do site](site/README.md).
+
+> **Dados fictícios.** Nomes, e-mails, telefones, documentos, preços e valores deste repositório foram criados para o trabalho e não pertencem a pessoas ou empresas reais.
+
+## Estrutura do repositório
+
+```text
+.
+├── database/
+│   ├── DB_estudioXXI.sql       cria o banco, as 32 tabelas, as regras e os dados de teste
+│   ├── validacao.sql           confere os totais da estrutura criada
+│   └── consultas_exemplo.sql   consultas de análise sobre os dados de teste
+├── docs/
+│   ├── modelo_er.md            diagramas de relacionamento por módulo
+│   └── assets/
+└── site/                       front-end do Studio XXI (abra site/home.html)
+```
+
+## Banco de dados em números
 
 | Componente Estrutural | Total Esperado | Regra / Detalhamento |
 | :--- | :---: | :--- |
@@ -23,9 +58,7 @@ Repositório oficial de banco de dados do sistema **ERP Barbearia — Estúdio X
 | **Índices Únicos Compostos (`UX`)** | **5** | Prevenção de duplicidade em tabelas associativas |
 | **Restrições de Domínio (`CHECK`)** | **9** | Validação de origens exclusivas (`XOR`), saldos e descontos |
 
----
-
-## Arquitetura Modular (As 32 Tabelas)
+## Arquitetura modular (32 tabelas)
 
 O banco de dados está organizado em **8 lotes topológicos** para respeitar a hierarquia de dependências das chaves estrangeiras:
 
@@ -77,9 +110,7 @@ O banco de dados está organizado em **8 lotes topológicos** para respeitar a h
 * `dbo.CREDITO_CLIENTE` — Saldo de crédito comercial gerado em favor do cliente.
 * `dbo.UTILIZACAO_CREDITO` — Abatimento de créditos disponíveis em contas a receber.
 
----
-
-## Principais Regras de Integridade Implementadas
+## Principais regras de integridade
 
 1. **Origem Exclusiva em Contas a Receber (`CK_CONTA_RECEBER_ORIGEM_XOR`):**  
    Toda conta a receber deve possuir **exatamente uma** origem: ou provém de um `id_atendimento` ou de uma `id_venda` (nunca ambos e nunca nenhum).
@@ -89,50 +120,64 @@ O banco de dados está organizado em **8 lotes topológicos** para respeitar a h
    * Quantidades movimentadas, pagamentos e recebimentos exigem valores estritamente positivos (`> 0`).
    * Contas a pagar e a receber exigem valores não negativos (`>= 0`).
    * Percentuais de desconto em combos e itens de agendamento são restritos ao intervalo `BETWEEN 0 AND 100`.
-4. ** Unicidade Composta (`UNIQUE INDEX`):**  
+4. **Unicidade Composta (`UNIQUE INDEX`):**  
    Impede a repetição do mesmo serviço dentro de um combo, na mesma regra de benefício ou no mesmo agendamento, bem como o mesmo produto duplicado na mesma nota de compra ou venda.
 
----
+O relacionamento entre as tabelas está desenhado por módulo em [docs/modelo_er.md](docs/modelo_er.md).
 
-## Como Executar o Projeto
+## Como executar o banco
 
-### Pré-requisitos
-* **Microsoft SQL Server** (Express, Developer ou Standard — 2019 ou superior).
-* **SQL Server Management Studio (SSMS)** ou Azure Data Studio.
+**Pré-requisitos:** Microsoft SQL Server 2022 (Express ou Developer) e SQL Server Management Studio, Azure Data Studio ou `sqlcmd`. O script usa o nível de compatibilidade 160, do SQL Server 2022.
 
-### Passo a Passo de Instalação
-   
-1. Abra o **SQL Server Management Studio (SSMS)** e conecte-se à sua instância local (`localhost`).
-2. Execute os scripts na seguinte ordem:
-   * **1º Estrutura Física (DDL):** Execute os lotes de criação do banco `DB_estudioXXI` e das 32 tabelas.
-   * **2º Regras Complementares:** Execute o script de `CHECK CONSTRAINTS` e `UNIQUE INDEXES`.
-   * **3º Carga de Dados (DML - Opcional):** Execute os scripts de `INSERT INTO` (Lotes 1 e 2) para popular o banco com dados de teste.
+1. Abra [`database/DB_estudioXXI.sql`](database/DB_estudioXXI.sql) e execute o arquivo inteiro. Ele cria o banco `DB_estudioXXI` na pasta de dados padrão da instância, as 32 tabelas, as restrições e insere 234 linhas de teste.
+2. Execute [`database/validacao.sql`](database/validacao.sql). Em todas as linhas, a coluna `Encontrado` deve ser igual à coluna `Esperado`.
+3. Execute [`database/consultas_exemplo.sql`](database/consultas_exemplo.sql) para explorar os dados.
 
----
+Pela linha de comando:
 
-## ✅ Script de Validação Rápida
-
-Após criar o banco, execute a consulta abaixo no SSMS para auditar todos os indicadores da estrutura física:
-
-```sql
-USE DB_estudioXXI;
-GO
-
-SELECT 
-    Metrica = 'Tabelas Ativas', Esperado = 32, Encontrado = (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0)
-UNION ALL SELECT 'Total de Colunas', 201, (SELECT COUNT(*) FROM sys.columns c JOIN sys.tables t ON c.object_id = t.object_id WHERE t.is_ms_shipped = 0)
-UNION ALL SELECT 'Campos NOT NULL', 71, (SELECT COUNT(*) FROM sys.columns c JOIN sys.tables t ON c.object_id = t.object_id WHERE t.is_ms_shipped = 0 AND c.is_nullable = 0)
-UNION ALL SELECT 'Chaves Primárias (PK)', 32, (SELECT COUNT(*) FROM sys.key_constraints WHERE type = 'PK')
-UNION ALL SELECT 'Chaves Estrangeiras (FK)', 52, (SELECT COUNT(*) FROM sys.foreign_keys)
-UNION ALL SELECT 'FKs NO ACTION', 50, (SELECT COUNT(*) FROM sys.foreign_keys WHERE delete_referential_action_desc = 'NO_ACTION')
-UNION ALL SELECT 'FKs SET NULL', 2, (SELECT COUNT(*) FROM sys.foreign_keys WHERE delete_referential_action_desc = 'SET_NULL')
-UNION ALL SELECT 'Constraints UNIQUE', 4, (SELECT COUNT(*) FROM sys.key_constraints WHERE type = 'UQ')
-UNION ALL SELECT 'Índices Únicos Compostos', 5, (SELECT COUNT(*) FROM sys.indexes i JOIN sys.tables t ON i.object_id = t.object_id WHERE t.is_ms_shipped = 0 AND i.is_unique = 1 AND i.is_primary_key = 0 AND i.is_unique_constraint = 0)
-UNION ALL SELECT 'Constraints CHECK', 9, (SELECT COUNT(*) FROM sys.check_constraints);
-GO
+```bash
+sqlcmd -S localhost -E -i database/DB_estudioXXI.sql
+sqlcmd -S localhost -E -i database/validacao.sql
 ```
 
----
+## Consultas de exemplo
 
+O arquivo [`database/consultas_exemplo.sql`](database/consultas_exemplo.sql) traz cinco consultas: faturamento e ticket médio por unidade, serviços mais agendados, situação das contas a receber, recebimentos por forma de pagamento e agenda por profissional. Exemplo:
 
-Projeto acadêmico/profissional de modelagem e implementação de banco de dados relacional para gestão de redes de barbearias.
+```sql
+SELECT
+    b.nm_barbearia,
+    COUNT(*)                   AS atendimentos,
+    SUM(a.valor_total_cobrado) AS faturamento_servicos
+FROM dbo.ATENDIMENTO a
+JOIN dbo.ALOCACAO  al ON al.id_alocacao = a.id_alocacao
+JOIN dbo.BARBEARIA b  ON b.id_barbearia = al.id_barbearia
+GROUP BY b.nm_barbearia
+ORDER BY faturamento_servicos DESC;
+```
+
+| nm_barbearia | atendimentos | faturamento_servicos |
+| :--- | :---: | ---: |
+| Estúdio XXI - Matriz Centro | 4 | 230.00 |
+| Estúdio XXI - Unidade Jardins | 2 | 173.25 |
+| Estúdio XXI - Unidade Moema | 1 | 118.90 |
+
+## Como abrir o site
+
+Abra [`site/home.html`](site/home.html) no navegador. Não é preciso instalar nada.
+
+| Home | Agendamentos |
+| :---: | :---: |
+| <img src="site/docs/evidencias/revisao_2026-11-07/home_1280.png" alt="Página inicial" width="400"> | <img src="site/docs/evidencias/revisao_2026-11-07/agendamentos_1280.png" alt="Página de agendamentos" width="400"> |
+
+## Limitações
+
+* Projeto de estudo: o banco não tem procedures, triggers nem camada de aplicação, e o site não grava dados.
+* A coluna `senha_hash` dos dados de teste contém apenas textos de exemplo, não hashes reais.
+* O site trata de uma única unidade (Studio XXI), enquanto o banco modela uma rede com várias unidades.
+
+## Autor
+
+**Bruno dos Santos Sanches**, líder do grupo. Os demais integrantes e suas contribuições estão no [README do site](site/README.md#integrantes-e-divisão-de-tarefas).
+
+[LinkedIn](https://www.linkedin.com/in/bruno-dos-santos-sanches/) · [GitHub](https://github.com/brunsanches) · brunosanches0816@gmail.com
