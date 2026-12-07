@@ -178,6 +178,6 @@ Abra [`site/home.html`](site/home.html) no navegador. Não é preciso instalar n
 
 ## Autor
 
-**Bruno dos Santos Sanches**, Os demais integrantes e suas contribuições estão no [README do site](site/README.md#integrantes-e-divisão-de-tarefas).
+**Bruno dos Santos Sanches** Líder do grupo, Os demais integrantes e suas contribuições estão no [README do site](site/README.md#integrantes-e-divisão-de-tarefas).
 
 [LinkedIn](https://www.linkedin.com/in/bruno-dos-santos-sanches/) · [GitHub](https://github.com/brunsanches) · brunosanches0816@gmail.com
